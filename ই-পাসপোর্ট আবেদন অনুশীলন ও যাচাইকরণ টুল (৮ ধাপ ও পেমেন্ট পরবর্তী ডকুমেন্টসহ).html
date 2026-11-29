@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ই-পাসপোর্ট আবেদন অনুশীলন ও যাচাইকরণ টুল | E-Passport Practice Simulator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .font-en {
+            font-family: 'Inter', sans-serif;
+        }
+        .input-error {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+        .input-valid {
+            border-color: #10b981 !important;
+        }
+        /* Simulated Barcode Pattern */
+        .barcode-strip {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #0f172a 0px, #0f172a 2px,
+                transparent 2px, transparent 5px,
+                #0f172a 5px, #0f172a 8px,
+                transparent 8px, transparent 10px,
+                #0f172a 10px, #0f172a 11px,
+                transparent 11px, transparent 15px
+            );
+        }
+        /* Custom scrollbar for step navigation on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+            }
+            .print-doc-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                page-break-inside: avoid;
+                margin-bottom: 24px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Educational Disclaimer Banner -->
+    <div class="bg-amber-400 text-slate-950 px-4 py-2.5 text-xs sm:text-sm font-medium shadow-sm no-print border-b border-amber-500">
+        <div class="max-w-6xl mx-auto flex items-center justify-center gap-2 text-center">
+            <i data-lucide="shield-alert" class="w-5 h-5 shrink-0 text-slate-900"></i>
+            <span>
+                <strong>গুরুত্বপূর্ণ সতর্কতা (Educational Disclaimer):</strong> এটি কোনো সরকারি ওয়েবসাইট নয়। এটি শুধুমাত্র সাধারণ নাগরিকদের <strong>অনুশীলন, ভুল যাচাই ও পেমেন্ট পরবর্তী ডকুমেন্ট সম্পর্কে ধারণা দেওয়ার জন্য</strong> তৈরি। আপনার কোনো ব্যক্তিগত তথ্য এখানে সংরক্ষণ করা হয় না।
+            </span>
+        </div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white shadow-md no-print">
+        <div class="max-w-6xl mx-auto px-4 py-5 sm:py-7 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
+                <div class="bg-white/15 p-3 rounded-2xl backdrop-blur-sm border border-white/20 shrink-0">
+                    <i data-lucide="file-check-2" class="w-8 h-8 text-emerald-200"></i>
+                </div>
+                <div>
+                    <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">ই-পাসপোর্ট আবেদন অনুশীলন ও যাচাইকরণ টুল</h1>
+                        <span class="bg-emerald-950/70 text-emerald-200 text-xs px-2.5 py-0.5 rounded-full border border-emerald-400/30 font-en">8-Step Practice Simulator</span>
+                    </div>
+                    <p class="text-emerald-100 text-xs sm:text-sm mt-1">আসল পোর্টালে (epassport.gov.bd) যাওয়ার আগে ধাপে ধাপে ফর্ম পূরণ, ফি হিসাব ও পেমেন্ট পরবর্তী ডকুমেন্ট দেখুন</p>
+                </div>
+            </div>
+
+            <!-- Quick Testing Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+                <button type="button" onclick="fillValidSampleData()" class="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>নমুনা সঠিক তথ্য বসান</span>
+                </button>
+                <button type="button" onclick="fillErrorSampleData()" class="flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl border border-amber-300/30 transition cursor-pointer">
+                    <i data-lucide="bug" class="w-4 h-4"></i>
+                    <span>ভুল তথ্য দিয়ে পরীক্ষা করুন</span>
+                </button>
+                <button type="button" onclick="resetEntireApp()" class="flex items-center gap-1.5 bg-rose-600/80 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>রিসেট</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- Custom Toast Notification Banner -->
+        <div id="toastBox" class="hidden mb-5 p-4 rounded-xl border shadow-sm flex items-start gap-3 transition-all no-print">
+            <i id="toastIcon" data-lucide="info" class="w-5 h-5 shrink-0 mt-0.5"></i>
+            <div class="flex-grow text-sm" id="toastMessage"></div>
+            <button type="button" onclick="hideToast()" class="text-slate-500 hover:text-slate-800 cursor-pointer">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- 8-Step Horizontal Stepper Bar -->
+        <div id="stepperWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4 mb-6 no-print">
+            <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar pb-1" id="stepperNav">
+                <!-- Steps 1 to 8 buttons generated dynamically -->
+            </div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+                <div id="progressBarFill" class="bg-emerald-600 h-full transition-all duration-300" style="width: 12.5%;"></div>
+            </div>
+        </div>
+
+        <!-- Main Multi-Step Form -->
+        <form id="epassportForm" novalidate>
+
+            <!-- ==================== STEP 1: REGION & PASSPORT OFFICE ==================== -->
+            <section id="step-1" class="step-section bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">ধাপ ১ / ৮</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2 flex items-center gap-2">
+                        <i data-lucide="globe" class="w-5 h-5 text-emerald-600"></i>
+                        আবেদনের স্থান ও আঞ্চলিক পাসপোর্ট অফিস (Region & Passport Office)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">আসল পোর্টালে শুরুতেই আপনি কোন দেশ ও কোন জেলা থেকে আবেদন করছেন তা নির্বাচন করতে হয়।</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            আপনি কি বাংলাদেশ থেকে আবেদন করছেন? <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="applyLocation" onchange="handleLocationChange()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Bangladesh">হ্যাঁ, বাংলাদেশ থেকে (Applying from Bangladesh)</option>
+                            <option value="Abroad">না, বিদেশ থেকে (Applying from Abroad - Bangladesh Mission)</option>
+                        </select>
+                        <p class="text-xs text-slate-500 mt-1">বিদেশে অবস্থান করলে সংশ্লিষ্ট দেশের বাংলাদেশ দূতাবাস/মিশন অফিস নির্বাচন করতে হয়।</p>
+                    </div>
+
+                    <div id="abroadCountryBox" class="hidden">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            বর্তমান বসবাসরত দেশ (Country) <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="abroadCountry" onchange="updateRPOAssignment()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Saudi Arabia">সৌদি আরব (Riyadh / Jeddah Mission)</option>
+                            <option value="UAE">সংযুক্ত আরব আমিরাত (Abu Dhabi / Dubai Mission)</option>
+                            <option value="Malaysia">মালয়েশিয়া (Kuala Lumpur High Commission)</option>
+                            <option value="UK">যুক্তরাজ্য (London / Birmingham / Manchester)</option>
+                            <option value="USA">যুক্তরাষ্ট্র (Washington DC / New York / LA)</option>
+                        </select>
+                    </div>
+
+                    <div id="bdDistrictBox">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            বর্তমান ঠিকানার জেলা (Present Address District) <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="rpoDistrict" onchange="updateRPOAssignment(); syncDistrictToStep3();" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">জেলা নির্বাচন করুন</option>
+                            <option value="DHAKA">ঢাকা (DHAKA)</option>
+                            <option value="CHATTOGRAM">চট্টগ্রাম (CHATTOGRAM)</option>
+                            <option value="SYLHET">সিলেট (SYLHET)</option>
+                            <option value="CUMILLA">কুমিল্লা (CUMILLA)</option>
+                            <option value="RAJSHAHI">রাজশাহী (RAJSHAHI)</option>
+                            <option value="KHULNA">খুলনা (KHULNA)</option>
+                            <option value="BARISHAL">বরিশাল (BARISHAL)</option>
+                            <option value="RANGPUR">রংপুর (RANGPUR)</option>
+                            <option value="MYMENSINGH">ময়মনসিংহ (MYMENSINGH)</option>
+                            <option value="GAZIPUR">গাজীপুর (GAZIPUR)</option>
+                            <option value="NARAYANGANJ">নারায়ণগঞ্জ (NARAYANGANJ)</option>
+                            <option value="HABIGANJ">হবিগঞ্জ (HABIGANJ)</option>
+                        </select>
+                        <p id="err-rpoDistrict" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div id="bdThanaBox">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            বর্তমান ঠিকানার থানা (Police Station / Thana) <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="rpoThana" placeholder="যেমন: MIRPUR / UTTARA / KOTWALI" oninput="this.value = this.value.toUpperCase(); updateRPOAssignment(); syncDistrictToStep3();" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <p id="err-rpoThana" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        <p class="text-xs text-slate-500 mt-1">ঢাকা জেলার ক্ষেত্রে থানার ওপর ভিত্তি করে আগারগাঁও, উত্তরা বা যাত্রাবাড়ী অফিস নির্ধারিত হয়।</p>
+                    </div>
+                </div>
+
+                <!-- Auto-assigned Passport Office Box -->
+                <div class="mt-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+                    <div class="bg-emerald-600 text-white p-2.5 rounded-xl shrink-0">
+                        <i data-lucide="building-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-emerald-800 uppercase">নির্ধারিত পাসপোর্ট অফিস (Assigned Passport Office)</div>
+                        <div id="assignedRpoDisplay" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">অনুগ্রহ করে জেলা ও থানা নির্বাচন করুন</div>
+                        <p class="text-xs text-emerald-700 mt-1">এই অফিসেই আপনাকে অনলাইন আবেদন ও পেমেন্ট শেষে সশরীরে গিয়ে ছবি ও আঙুলের ছাপ (Biometric) দিতে হবে।</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button type="button" onclick="validateAndNext(1)" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                        <span>পরবর্তী ধাপ: ব্যক্তিগত তথ্য</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 2: PERSONAL INFORMATION ==================== -->
+            <section id="step-2" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">ধাপ ২ / ৮</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2 flex items-center gap-2">
+                        <i data-lucide="user-check" class="w-5 h-5 text-emerald-600"></i>
+                        ব্যক্তিগত তথ্য (Personal Information)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">NID বা জন্ম নিবন্ধন (BRC) অনুযায়ী হুবহু ইংরেজি বড় হাতের অক্ষরে (BLOCK LETTERS) পূরণ করুন।</p>
+                </div>
+
+                <!-- Name Splitting Rule Alert -->
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 text-xs sm:text-sm text-blue-900">
+                    <div class="font-bold flex items-center gap-1.5 mb-1">
+                        <i data-lucide="info" class="w-4 h-4 text-blue-600"></i>
+                        নাম বিভাজনের নিয়ম (Given Name ও Surname):
+                    </div>
+                    <p class="text-blue-800">
+                        • নাম দুই বা ততোধিক শব্দের হলে (যেমন: <strong>MD KARIM HOSSAIN</strong>) শেষ অংশ <strong>HOSSAIN</strong> লিখুন <strong>Surname</strong> ঘরে এবং আগের অংশ <strong>MD KARIM</strong> লিখুন <strong>Given Name</strong> ঘরে।<br>
+                        • নাম মাত্র <strong>এক শব্দের</strong> হলে (যেমন: <strong>RAKIB</strong>) <strong>Given Name ঘরটি খালি রাখুন</strong> এবং পুরো নাম <strong>Surname</strong> ঘরে লিখুন।
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">পাসপোর্টের ধরন (Passport Type) <span class="text-rose-500">*</span></label>
+                        <select id="passportType" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="Ordinary">সাধারণ পাসপোর্ট (Ordinary Passport)</option>
+                            <option value="Official">সরকারি পাসপোর্ট (Official Passport - NOC/GO প্রযোজ্য)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">লিঙ্গ (Gender) <span class="text-rose-500">*</span></label>
+                        <select id="gender" onchange="validateField('gender')" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="">নির্বাচন করুন</option>
+                            <option value="Male">পুরুষ (Male)</option>
+                            <option value="Female">মহিলা (Female)</option>
+                            <option value="Other">অন্যান্য (Other)</option>
+                        </select>
+                        <p id="err-gender" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">নামের প্রথমাংশ (Given Name - ইংরেজিতে)</label>
+                        <input type="text" id="givenName" placeholder="যেমন: MD KARIM (এক শব্দের নাম হলে খালি রাখুন)" oninput="this.value = this.value.toUpperCase(); validateField('givenName')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-givenName" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">নামের শেষাংশ / বংশনাম (Surname - ইংরেজিতে) <span class="text-rose-500">*</span></label>
+                        <input type="text" id="surname" placeholder="যেমন: HOSSAIN" oninput="this.value = this.value.toUpperCase(); validateField('surname')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-surname" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">জন্ম তারিখ (Date of Birth) <span class="text-rose-500">*</span></label>
+                        <input type="date" id="dob" onchange="validateField('dob'); calculateApplicantAge();" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="ageInfoText" class="text-xs font-medium mt-1 text-emerald-700"></p>
+                        <p id="err-dob" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">জন্মস্থান জেলা (District of Birth) <span class="text-rose-500">*</span></label>
+                        <input type="text" id="birthDistrict" placeholder="NID অনুযায়ী জন্মস্থান জেলা (যেমন: CUMILLA)" oninput="this.value = this.value.toUpperCase(); validateField('birthDistrict')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-birthDistrict" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">পেশা (Profession) <span class="text-rose-500">*</span></label>
+                        <select id="profession" onchange="validateField('profession')" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="">নির্বাচন করুন</option>
+                            <option value="Student">ছাত্র/ছাত্রী (Student)</option>
+                            <option value="Private Service">বেসরকারি চাকরি (Private Service)</option>
+                            <option value="Government Service">সরকারি চাকরি (Government Service)</option>
+                            <option value="Business">ব্যবসা (Business)</option>
+                            <option value="Housewife">গৃহিণী (Housewife)</option>
+                            <option value="Worker">শ্রমিক / প্রবাসী (Worker)</option>
+                            <option value="Engineer">প্রকৌশলী (Engineer)</option>
+                            <option value="Doctor">চিকিৎসক (Doctor)</option>
+                            <option value="Other">অন্যান্য (Other)</option>
+                        </select>
+                        <p id="err-profession" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">ধর্ম (Religion) <span class="text-rose-500">*</span></label>
+                        <select id="religion" onchange="validateField('religion')" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="">নির্বাচন করুন</option>
+                            <option value="Islam">ইসলাম (Islam)</option>
+                            <option value="Hinduism">হিন্দু (Hinduism)</option>
+                            <option value="Christianity">খ্রিস্টান (Christianity)</option>
+                            <option value="Buddhism">বৌদ্ধ (Buddhism)</option>
+                            <option value="Other">অন্যান্য (Other)</option>
+                        </select>
+                        <p id="err-religion" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">মোবাইল নম্বর (১১ ডিজিট) <span class="text-rose-500">*</span></label>
+                        <input type="tel" id="mobile" maxlength="11" inputmode="numeric" placeholder="যেমন: 01712345678" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateField('mobile')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-mobile" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">ইমেইল ঠিকানা (Email Address) <span class="text-rose-500">*</span></label>
+                        <input type="email" id="email" placeholder="যেমন: applicant@gmail.com" oninput="validateField('email')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-email" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">বৈবাহিক অবস্থা (Marital Status) <span class="text-rose-500">*</span></label>
+                        <select id="maritalStatus" onchange="toggleSpouseBox()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="Single">অবিবাহিত (Single)</option>
+                            <option value="Married">বিবাহিত (Married)</option>
+                            <option value="Divorced">তালাকপ্রাপ্ত (Divorced)</option>
+                            <option value="Widowed">বিধবা / বিপত্নীক (Widowed)</option>
+                        </select>
+                    </div>
+
+                    <div id="spouseNameBox" class="hidden">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">স্বামী বা স্ত্রীর নাম (Spouse's Name - ইংরেজিতে) <span class="text-rose-500">*</span></label>
+                        <input type="text" id="spouseName" placeholder="NID অনুযায়ী স্বামী/স্ত্রীর নাম" oninput="this.value = this.value.toUpperCase(); validateField('spouseName')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-spouseName" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between gap-4">
+                    <button type="button" onclick="goToStep(1)" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-xl transition cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>পূর্ববর্তী</span>
+                    </button>
+                    <button type="button" onclick="validateAndNext(2)" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                        <span>পরবর্তী ধাপ: ঠিকানা</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 3: ADDRESS ==================== -->
+            <section id="step-3" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">ধাপ ৩ / ৮</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2 flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-emerald-600"></i>
+                        স্থায়ী ও বর্তমান ঠিকানা (Permanent & Present Address)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">স্থায়ী ঠিকানা অবশ্যই আপনার NID বা জন্ম নিবন্ধন অনুযায়ী দিতে হবে।</p>
+                </div>
+
+                <!-- Permanent Address -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-6">
+                    <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="landmark" class="w-4 h-4 text-emerald-600"></i>
+                        স্থায়ী ঠিকানা (Permanent Address - NID অনুযায়ী)
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">জেলা (District) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="permDistrict" placeholder="যেমন: CUMILLA" oninput="this.value = this.value.toUpperCase(); syncAddressesIfChecked(); validateField('permDistrict')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-permDistrict" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">থানা / উপজেলা (Police Station) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="permThana" placeholder="যেমন: KOTWALI" oninput="this.value = this.value.toUpperCase(); syncAddressesIfChecked(); validateField('permThana')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-permThana" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">পোস্ট অফিস (Post Office) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="permPostOffice" placeholder="যেমন: CUMILLA SADAR" oninput="this.value = this.value.toUpperCase(); syncAddressesIfChecked(); validateField('permPostOffice')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-permPostOffice" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">পোস্ট কোড (৪ ডিজিট) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="permPostCode" maxlength="4" inputmode="numeric" placeholder="যেমন: 3500" oninput="this.value = this.value.replace(/[^0-9]/g, ''); syncAddressesIfChecked(); validateField('permPostCode')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-permPostCode" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">গ্রাম / বাড়ি নং / রাস্তা (Village / House / Road) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="permVillage" placeholder="যেমন: VILLAGE RAMPUR, HOUSE 10" oninput="this.value = this.value.toUpperCase(); syncAddressesIfChecked(); validateField('permVillage')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-permVillage" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Present Address -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="home" class="w-4 h-4 text-emerald-600"></i>
+                            বর্তমান ঠিকানা (Present Address)
+                        </h3>
+                        <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-emerald-900 font-semibold cursor-pointer bg-emerald-100 px-3 py-1.5 rounded-lg">
+                            <input type="checkbox" id="sameAsPerm" onchange="toggleSameAsPermanent()" class="rounded text-emerald-600">
+                            <span>স্থায়ী ঠিকানা ও বর্তমান ঠিকানা একই</span>
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">জেলা (District) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="presDistrict" placeholder="যেমন: DHAKA" oninput="this.value = this.value.toUpperCase(); validateField('presDistrict')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-presDistrict" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">থানা / উপজেলা (Police Station) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="presThana" placeholder="যেমন: MIRPUR" oninput="this.value = this.value.toUpperCase(); validateField('presThana')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-presThana" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">পোস্ট অফিস (Post Office) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="presPostOffice" placeholder="যেমন: MIRPUR TSO" oninput="this.value = this.value.toUpperCase(); validateField('presPostOffice')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-presPostOffice" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">পোস্ট কোড (৪ ডিজিট) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="presPostCode" maxlength="4" inputmode="numeric" placeholder="যেমন: 1216" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateField('presPostCode')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-presPostCode" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">গ্রাম / বাড়ি নং / রাস্তা (Village / House / Road) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="presVillage" placeholder="যেমন: HOUSE 14, ROAD 5, SECTION 10" oninput="this.value = this.value.toUpperCase(); validateField('presVillage')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-presVillage" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 mt-4">
+                        <strong>নোট:</strong> স্থায়ী ও বর্তমান ঠিকানা ভিন্ন হলে উভয় ঠিকানায় পুলিশ ভেরিফিকেশন হতে পারে এবং বর্তমান ঠিকানার ইউটিলিটি বিল (বিদ্যুৎ/গ্যাস বিল) সঙ্গে রাখতে হবে।
+                    </p>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between gap-4">
+                    <button type="button" onclick="goToStep(2)" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-xl transition cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>পূর্ববর্তী</span>
+                    </button>
+                    <button type="button" onclick="validateAndNext(3)" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                        <span>পরবর্তী ধাপ: পরিচয়পত্র ও পূর্ববর্তী পাসপোর্ট</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 4: ID DOCUMENTS & PREVIOUS PASSPORT ==================== -->
+            <section id="step-4" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">ধাপ ৪ / ৮</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2 flex items-center gap-2">
+                        <i data-lucide="id-card" class="w-5 h-5 text-emerald-600"></i>
+                        পরিচয়পত্র ও পূর্ববর্তী পাসপোর্ট (ID Documents & Previous Passport)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">আপনার আগে কোনো পাসপোর্ট থাকলে তা অবশ্যই উল্লেখ করতে হবে, নতুবা পুলিশ ভেরিফিকেশনে আটকে যাবে।</p>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Previous Passport Radio/Select -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <label class="block text-sm font-bold text-slate-800 mb-2">
+                            আপনার কি আগে কোনো বাংলাদেশি পাসপোর্ট (MRP বা e-Passport) ছিল? <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="hasPrevPassport" onchange="togglePrevPassportFields()" class="w-full md:w-2/3 rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="No">না, এটি আমার প্রথম পাসপোর্ট আবেদন (No, New Application)</option>
+                            <option value="MRP">হ্যাঁ, আমার পুরনো MRP পাসপোর্ট আছে (Yes, Have MRP)</option>
+                            <option value="ePassport">হ্যাঁ, আমার পুরনো e-Passport আছে (Yes, Have e-Passport)</option>
+                        </select>
+
+                        <!-- Conditional Previous Passport Details -->
+                        <div id="prevPassportDetails" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pt-4 border-t border-slate-200">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">পূর্ববর্তী পাসপোর্ট নম্বর <span class="text-rose-500">*</span></label>
+                                <input type="text" id="prevPassportNo" maxlength="9" placeholder="যেমন: BK0123456" oninput="this.value = this.value.toUpperCase(); validateField('prevPassportNo')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                                <p id="err-prevPassportNo" class="text-xs text-rose-600 mt-1 hidden"></p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">ইস্যুর তারিখ (Issue Date) <span class="text-rose-500">*</span></label>
+                                <input type="date" id="prevIssueDate" onchange="validateField('prevIssueDate')" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                                <p id="err-prevIssueDate" class="text-xs text-rose-600 mt-1 hidden"></p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">নবায়নের কারণ (Reissue Reason) <span class="text-rose-500">*</span></label>
+                                <select id="reissueReason" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                                    <option value="Expired">মেয়াদ শেষ (Expired)</option>
+                                    <option value="Pages Exhausted">পৃষ্ঠা শেষ (Pages Exhausted)</option>
+                                    <option value="Data Change">তথ্য সংশোধন (Data Change)</option>
+                                    <option value="Lost/Stolen">হারিয়ে গেছে (Lost - GD কপি লাগবে)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NID / BRC Selection -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                পরিচয়পত্রের ধরন (Identification Type) <span class="text-rose-500">*</span>
+                            </label>
+                            <select id="idDocType" onchange="validateField('idDocNumber')" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                                <option value="NID">জাতীয় পরিচয়পত্র (NID - ১০, ১৩ বা ১৭ ডিজিট)</option>
+                                <option value="BRC">অনলাইন জন্ম নিবন্ধন (BRC - ১৭ ডিজিট, ১৮ বছরের কম হলে)</option>
+                            </select>
+                            <p class="text-xs text-slate-500 mt-1">বয়স ১৮+ হলে NID দেওয়া বাধ্যতামূলক; ১৮ বছরের নিচে হলে BRC দিতে হবে।</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                NID বা জন্ম নিবন্ধন নম্বর (শুধুমাত্র ইংরেজি সংখ্যা) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="idDocNumber" maxlength="17" inputmode="numeric" placeholder="যেমন: 1995269123456 বা 10 ডিজিট" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateField('idDocNumber')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                            <p id="err-idDocNumber" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between gap-4">
+                    <button type="button" onclick="goToStep(3)" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-xl transition cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>পূর্ববর্তী</span>
+                    </button>
+                    <button type="button" onclick="validateAndNext(4)" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                        <span>পরবর্তী ধাপ: পিতা-মাতার তথ্য</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 5: PARENTAL INFORMATION ==================== -->
+            <section id="step-5" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">ধাপ ৫ / ৮</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2 flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-emerald-600"></i>
+                        পিতা-মাতার তথ্য (Parental Information)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">আপনার NID বা জন্ম নিবন্ধনে থাকা পিতা ও মাতার নামের সাথে হুবহু মিল রেখে ইংরেজিতে লিখুন।</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Father Card -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                        <h3 class="font-bold text-slate-800 border-b border-slate-200 pb-2">পিতার তথ্য (Father's Information)</h3>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">পিতার পূর্ণ নাম (ইংরেজি বড় হাতের অক্ষরে) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="fatherName" placeholder="যেমন: MD ABDUL KARIM" oninput="this.value = this.value.toUpperCase(); validateField('fatherName')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-fatherName" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">পিতার পেশা (Profession) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="fatherProf" placeholder="যেমন: BUSINESS / SERVICE / RETIRED" oninput="this.value = this.value.toUpperCase(); validateField('fatherProf')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-fatherProf" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">পিতার NID নম্বর <span id="fatherNidReqTag" class="text-slate-400">(ঐচ্ছিক, তবে ১৮ বছরের কম হলে বাধ্যতামূলক)</span></label>
+                            <input type="text" id="fatherNid" maxlength="17" inputmode="numeric" placeholder="১০, ১৩ বা ১৭ ডিজিট" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateField('fatherNid')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-fatherNid" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                    </div>
+
+                    <!-- Mother Card -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                        <h3 class="font-bold text-slate-800 border-b border-slate-200 pb-2">মাতার তথ্য (Mother's Information)</h3>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">মাতার পূর্ণ নাম (ইংরেজি বড় হাতের অক্ষরে) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="motherName" placeholder="যেমন: MRS FATEMA BEGUM" oninput="this.value = this.value.toUpperCase(); validateField('motherName')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-motherName" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">মাতার পেশা (Profession) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="motherProf" placeholder="যেমন: HOUSEWIFE / TEACHER" oninput="this.value = this.value.toUpperCase(); validateField('motherProf')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-motherProf" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">মাতার NID নম্বর <span id="motherNidReqTag" class="text-slate-400">(ঐচ্ছিক, তবে ১৮ বছরের কম হলে বাধ্যতামূলক)</span></label>
+                            <input type="text" id="motherNid" maxlength="17" inputmode="numeric" placeholder="১০, ১৩ বা ১৭ ডিজিট" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateField('motherNid')" class="font-en w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                            <p id="err-motherNid" class="text-xs text-rose-600 mt-1 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between gap-4">
+                    <button type="button" onclick="goToStep(4)" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-xl transition cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>পূর্ববর্তী</span>
+                    </button>
+                    <button type="button" onclick="validateAndNext(5)" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                        <span>পরবর্তী ধাপ: জরুরি যোগাযোগ</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 6: EMERGENCY CONTACT ==================== -->
+            <section id="step-6" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">ধাপ ৬ / ৮</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2 flex items-center gap-2">
+                        <i data-lucide="phone-call" class="w-5 h-5 text-emerald-600"></i>
+                        জরুরি যোগাযোগ (Emergency Contact)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">জরুরি প্রয়োজনে পরিবারের যেকোনো সদস্য বা নিকটাত্মীয়ের নাম ও সচল মোবাইল নম্বর দিন।</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">সম্পর্ক (Relationship) <span class="text-rose-500">*</span></label>
+                        <select id="emRelation" onchange="validateField('emRelation')" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="">সম্পর্ক নির্বাচন করুন</option>
+                            <option value="Father">পিতা (Father)</option>
+                            <option value="Mother">মাতা (Mother)</option>
+                            <option value="Spouse">স্বামী / স্ত্রী (Spouse)</option>
+                            <option value="Brother">ভাই (Brother)</option>
+                            <option value="Sister">বোন (Sister)</option>
+                            <option value="Relative">আত্মীয় (Relative)</option>
+                        </select>
+                        <p id="err-emRelation" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">ব্যক্তির পূর্ণ নাম (ইংরেজিতে) <span class="text-rose-500">*</span></label>
+                        <input type="text" id="emName" placeholder="যেমন: MD ABDUL KARIM" oninput="this.value = this.value.toUpperCase(); validateField('emName')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-emName" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">মোবাইল নম্বর (১১ ডিজিট) <span class="text-rose-500">*</span></label>
+                        <input type="tel" id="emPhone" maxlength="11" inputmode="numeric" placeholder="যেমন: 01812345678" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateField('emPhone')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-emPhone" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">ঠিকানা (Address - ইংরেজিতে) <span class="text-rose-500">*</span></label>
+                        <input type="text" id="emAddress" placeholder="যেমন: VILLAGE RAMPUR, KOTWALI, CUMILLA" oninput="this.value = this.value.toUpperCase(); validateField('emAddress')" class="font-en w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800">
+                        <p id="err-emAddress" class="text-xs text-rose-600 mt-1 hidden"></p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between gap-4">
+                    <button type="button" onclick="goToStep(5)" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-xl transition cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>পূর্ববর্তী</span>
+                    </button>
+                    <button type="button" onclick="validateAndNext(6)" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                        <span>পরবর্তী ধাপ: পাসপোর্ট অপশন ও ফি</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 7: PASSPORT OPTIONS & DELIVERY FEE ==================== -->
+            <section id="step-7" class="step-section hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">ধাপ ৭ / ৮</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2 flex items-center gap-2">
+                        <i data-lucide="banknote" class="w-5 h-5 text-emerald-600"></i>
+                        পাসপোর্টের পৃষ্ঠা, মেয়াদ ও ডেলিভারি ফি (Passport Options & Fee)
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">পৃষ্ঠা সংখ্যা, মেয়াদ ও ডেলিভারির ধরন অনুযায়ী ১৫% ভ্যাটসহ সরকারি ফি স্বয়ংক্রিয়ভাবে হিসাব হবে।</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">পৃষ্ঠা সংখ্যা (Page Count) <span class="text-rose-500">*</span></label>
+                        <select id="pageCount" onchange="recalculateFees()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="48">৪৮ পৃষ্ঠা (48 Pages)</option>
+                            <option value="64">৬৪ পৃষ্ঠা (64 Pages)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">মেয়াদকাল (Validity) <span class="text-rose-500">*</span></label>
+                        <select id="validityYears" onchange="recalculateFees()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="5">৫ বছর (5 Years)</option>
+                            <option value="10" selected>১০ বছর (10 Years)</option>
+                        </select>
+                        <p id="validityRuleNotice" class="text-xs text-slate-500 mt-1">১৮ বছরের কম বা ৬৫+ বয়সীদের জন্য ৫ বছর প্রযোজ্য।</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">ডেলিভারি ধরন (Delivery Type) <span class="text-rose-500">*</span></label>
+                        <select id="deliveryType" onchange="recalculateFees()" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-800 bg-white">
+                            <option value="Regular">সাধারণ (Regular - ১৫ কর্মদিবস)</option>
+                            <option value="Express">জরুরি (Express - ৭ কর্মদিবস)</option>
+                            <option value="Super Express">অতি জরুরি (Super Express - ২ কর্মদিবস)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Detailed Fee Breakdown Box -->
+                <div class="mt-6 bg-slate-900 text-white rounded-2xl p-6 shadow-md">
+                    <div class="text-xs uppercase tracking-wider text-emerald-400 font-bold mb-3">সরকারি ফি ক্যালকুলেটর (বাংলাদেশ অভ্যন্তরীণ আবেদন)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-slate-700 pb-4">
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl">
+                            <div class="text-xs text-slate-400">মূল পাসপোর্ট ফি (Base Fee)</div>
+                            <div id="baseFeeText" class="text-lg font-bold mt-0.5 font-en">5,000 BDT</div>
+                        </div>
+                        <div class="bg-slate-800/80 p-3.5 rounded-xl">
+                            <div class="text-xs text-slate-400">১৫% সরকারি ভ্যাট (15% VAT)</div>
+                            <div id="vatFeeText" class="text-lg font-bold mt-0.5 font-en text-amber-300">750 BDT</div>
+                        </div>
+                        <div class="bg-emerald-900/60 border border-emerald-500/40 p-3.5 rounded-xl">
+                            <div class="text-xs text-emerald-200">সর্বমোট পরিশোধযোগ্য (Total Payable)</div>
+                            <div id="totalFeeText" class="text-xl font-bold mt-0.5 font-en text-emerald-300">5,750 BDT</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">* নোট: বিদেশ থেকে আবেদন করলে ফি মার্কিন ডলারে (USD) বা স্থানীয় মুদ্রায় প্রযোজ্য হয়।</p>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between gap-4">
+                    <button type="button" onclick="goToStep(6)" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-xl transition cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>পূর্ববর্তী</span>
+                    </button>
+                    <button type="button" onclick="validateAndNext(7)" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition cursor-pointer">
+                        <span>পরবর্তী ধাপ: চূড়ান্ত যাচাই ও পেমেন্ট</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 8: FINAL REVIEW, PAYMENT & POST-PAYMENT DOCUMENTS ==================== -->
+            <section id="step-8" class="step-section hidden space-y-6">
+
+                <!-- 8A: Full Validation & Review Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 no-print">
+                    <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">ধাপ ৮ / ৮</span>
+                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-2 flex items-center gap-2">
+                                <i data-lucide="clipboard-check" class="w-5 h-5 text-emerald-600"></i>
+                                সম্পূর্ণ তথ্য যাচাই ও অনুশীলন পেমেন্ট (Final Review & Payment)
+                            </h2>
+                        </div>
+                        <div id="overallValidationBadge"></div>
+                    </div>
+
+                    <!-- Error Summary Box if any error exists across all steps -->
+                    <div id="globalErrorBox" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-5 mb-6">
+                        <h3 class="font-bold text-rose-800 flex items-center gap-2 mb-3">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            আসল পোর্টালে সাবমিট করার আগে নিচের ভুলগুলো সংশোধন করতে হবে:
+                        </h3>
+                        <ul id="globalErrorList" class="space-y-2 text-sm text-rose-900"></ul>
+                    </div>
+
+                    <!-- Review Summary Grid -->
+                    <div id="reviewSummaryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <!-- Injected dynamically -->
+                    </div>
+
+                    <!-- Simulated Payment Gateway Box (Visible when validation passes) -->
+                    <div id="paymentSimulationBox" class="hidden mt-8 bg-gradient-to-br from-slate-50 to-emerald-50/50 border-2 border-emerald-200 rounded-2xl p-5 sm:p-6">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <div class="bg-emerald-600 text-white p-2 rounded-lg">
+                                <i data-lucide="credit-card" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base sm:text-lg">অনুশীলন পেমেন্ট সিমুলেশন (Practice Payment Step)</h3>
+                                <p class="text-xs text-slate-600">আসল পোর্টালে আবেদন সাবমিট করার পর অনলাইন (Ekpay / A-Challan) বা ব্যাংকে ফি জমা দিতে হয়।</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
+                            <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-emerald-500 bg-white cursor-pointer">
+                                <input type="radio" name="payMethod" value="Online Payment (Ekpay / bKash / Nagad / Card)" checked class="mt-1 text-emerald-600">
+                                <div>
+                                    <div class="font-bold text-slate-800 text-sm">অনলাইন পেমেন্ট (Online Payment - Ekpay)</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">বিকাশ, নগদ, রকেট বা ডেবিট/ক্রেডিট কার্ডের মাধ্যমে তাৎক্ষণিক ই-চালান</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-300 bg-white cursor-pointer">
+                                <input type="radio" name="payMethod" value="Offline Bank Payment (Sonali Bank A-Challan)" class="mt-1 text-emerald-600">
+                                <div>
+                                    <div class="font-bold text-slate-800 text-sm">অফলাইন ব্যাংক পেমেন্ট (A-Challan)</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">সোনালী ব্যাংক বা নির্ধারিত ব্যাংকে গিয়ে চালানের মাধ্যমে ফি জমা</div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-emerald-200/70">
+                            <div class="text-sm">
+                                পরিশোধযোগ্য ফি: <strong id="payBoxAmount" class="text-lg text-emerald-800 font-en">5,750 BDT</strong>
+                            </div>
+                            <button type="button" onclick="completePracticePayment()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition cursor-pointer">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                <span>অনুশীলন পেমেন্ট সম্পন্ন করুন ও ডকুমেন্ট দেখুন</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex items-center justify-between no-print">
+                        <button type="button" onclick="goToStep(7)" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>পূর্ববর্তী ধাপ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 8B: POST-PAYMENT GENERATED PRACTICE DOCUMENTS (3 REALISTIC DOCUMENTS) -->
+                <div id="postPaymentDocumentsArea" class="hidden space-y-6">
+
+                    <!-- Success & Action Toolbar -->
+                    <div class="bg-emerald-900 text-white rounded-2xl p-6 shadow-md flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 no-print">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 bg-emerald-500 text-slate-950 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                                অনুশীলন সফলভাবে সম্পন্ন হয়েছে!
+                            </div>
+                            <h3 class="text-xl font-bold">পেমেন্ট করার পর আপনাকে ঠিক এই ৩টি ডকুমেন্ট সংগ্রহ ও প্রিন্ট করতে হবে</h3>
+                            <p class="text-xs sm:text-sm text-emerald-100 mt-1">নিচে আপনার তথ্যের আলোকে তৈরি নমুনা কপিগুলো দেখে নিন এবং চাইলে প্রিন্ট বা ডাউনলোড করে রাখুন।</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                            <button type="button" onclick="window.print()" class="flex items-center gap-2 bg-white text-slate-900 hover:bg-emerald-50 font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                                <span>সব ডকুমেন্ট প্রিন্ট / PDF সেভ</span>
+                            </button>
+                            <button type="button" onclick="downloadAllPracticeDocsTxt()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2.5 rounded-xl border border-emerald-400/40 transition cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>টেক্সট ফাইল ডাউনলোড</span>
+                            </button>
+                            <a href="https://www.epassport.gov.bd" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold px-4 py-2.5 rounded-xl transition">
+                                <span>আসল ওয়েবসাইটে যান</span>
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- DOCUMENT 1: APPLICATION SUMMARY (আবেদন সারসংক্ষেপ) -->
+                    <div class="print-doc-card bg-white rounded-2xl shadow-sm border-2 border-slate-300 overflow-hidden">
+                        <div class="bg-slate-100 border-b border-slate-300 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-amber-700 uppercase">নমুনা ডকুমেন্ট ১ / ৩ (Practice Sample Only)</div>
+                                <h4 class="text-lg font-bold text-slate-900 font-en">E-PASSPORT APPLICATION SUMMARY (PRACTICE COPY)</h4>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <div class="text-xs text-slate-500 font-en">Online Registration ID (OID)</div>
+                                <div id="docOidNumber" class="font-mono font-bold text-base text-slate-900">OID-2026-98451203</div>
+                                <div class="barcode-strip h-5 w-40 mt-1 sm:ml-auto"></div>
+                            </div>
+                        </div>
+                        <div class="p-6 text-xs sm:text-sm space-y-4" id="doc1Content">
+                            <!-- Filled dynamically -->
+                        </div>
+                        <div class="bg-amber-50 border-t border-amber-200 px-6 py-2.5 text-xs text-amber-900 font-medium">
+                            * আসল পোর্টালে পেমেন্ট সম্পন্ন হলে আপনি ২ পৃষ্ঠার একটি PDF ফাইল পাবেন যার নাম <strong>Application Summary</strong>। এটি A4 কাগজে প্রিন্ট করে পাসপোর্ট অফিসে নিয়ে যেতে হয়।
+                        </div>
+                    </div>
+
+                    <!-- DOCUMENT 2: E-CHALLAN / PAYMENT RECEIPT (ই-চালান রসিদ) -->
+                    <div class="print-doc-card bg-white rounded-2xl shadow-sm border-2 border-emerald-300 overflow-hidden">
+                        <div class="bg-emerald-50 border-b border-emerald-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-700 uppercase">নমুনা ডকুমেন্ট ২ / ৩ (Practice Sample Only)</div>
+                                <h4 class="text-lg font-bold text-slate-900 font-en">AUTOMATED CHALLAN (A-CHALLAN) / PAYMENT SLIP</h4>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-emerald-600 text-white font-en font-bold text-xs px-3 py-1.5 rounded-lg">STATUS: PAID (PRACTICE)</span>
+                            </div>
+                        </div>
+                        <div class="p-6 text-xs sm:text-sm" id="doc2Content">
+                            <!-- Filled dynamically -->
+                        </div>
+                        <div class="bg-slate-50 border-t border-slate-200 px-6 py-2.5 text-xs text-slate-700 font-medium">
+                            * আসল পোর্টালে পেমেন্ট করার পর <strong>Payment Slip / A-Challan</strong> কপিটি ডাউনলোড ও প্রিন্ট করে আবেদন সারসংক্ষেপের সাথে সংযুক্ত করতে হয়।
+                        </div>
+                    </div>
+
+                    <!-- DOCUMENT 3: BIOMETRIC ENROLLMENT & APPOINTMENT CHECKLIST -->
+                    <div class="print-doc-card bg-white rounded-2xl shadow-sm border-2 border-blue-300 overflow-hidden">
+                        <div class="bg-blue-50 border-b border-blue-200 px-6 py-4">
+                            <div class="text-xs font-bold text-blue-700 uppercase">নমুনা ডকুমেন্ট ৩ / ৩ (Biometric Appointment Guide)</div>
+                            <h4 class="text-lg font-bold text-slate-900">পাসপোর্ট অফিসে বায়োমেট্রিক (ছবি ও আঙুলের ছাপ) দিতে যাওয়ার চেকলিস্ট</h4>
+                        </div>
+                        <div class="p-6 text-xs sm:text-sm space-y-4" id="doc3Content">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </form>
+    </main>
+
+    <!-- Footer Disclaimer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 px-4 mt-12 no-print">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="text-slate-200 font-semibold mb-1">ই-পাসপোর্ট আবেদন অনুশীলন ও যাচাইকরণ সহায়িকা (Educational Practice Simulator)</p>
+                <p>এটি কোনো সরকারি প্রতিষ্ঠান বা পাসপোর্ট অধিদপ্তরের ওয়েবসাইট নয়। শুধুমাত্র নাগরিকদের সচেতন ও নির্ভুলভাবে আবেদন করতে সহায়তার জন্য নির্মিত। কোনো তথ্য সার্ভারে সংরক্ষিত হয় না।</p>
+            </div>
+            <div class="shrink-0">
+                আসল সরকারি পোর্টাল: <a href="https://www.epassport.gov.bd" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline hover:text-emerald-300 font-en font-semibold">www.epassport.gov.bd</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        const TOTAL_STEPS = 8;
+        let currentStep = 1;
+
+        const stepTitles = [
+            { num: '১', short: 'অঞ্চল ও অফিস' },
+            { num: '২', short: 'ব্যক্তিগত তথ্য' },
+            { num: '৩', short: 'ঠিকানা' },
+            { num: '৪', short: 'পরিচয়পত্র' },
+            { num: '৫', short: 'পিতা-মাতা' },
+            { num: '৬', short: 'জরুরি যোগাযোগ' },
+            { num: '৭', short: 'পাসপোর্ট ও ফি' },
+            { num: '৮', short: 'যাচাই ও ডকুমেন্ট' }
+        ];
+
+        // RPO Mapping by District & Dhaka Thanas
+        const rpoDatabase = {
+            'DHAKA': 'আঞ্চলিক পাসপোর্ট অফিস, আগারগাঁও / উত্তরা / যাত্রাবাড়ী (থানা অনুযায়ী নির্ধারিত)',
+            'CHATTOGRAM': 'বিভাগীয় পাসপোর্ট ও ভিসা অফিস, মনসুরাবাদ / পাঁচলাইশ, চট্টগ্রাম',
+            'SYLHET': 'বিভাগীয় পাসপোর্ট ও ভিসা অফিস, আলমপুর, সিলেট',
+            'CUMILLA': 'আঞ্চলিক পাসপোর্ট অফিস, কুমিল্লা (নোয়াখালী/কুমিল্লা অঞ্চল)',
+            'RAJSHAHI': 'বিভাগীয় পাসপোর্ট ও ভিসা অফিস, শালবাগান, রাজশাহী',
+            'KHULNA': 'বিভাগীয় পাসপোর্ট ও ভিসা অফিস, নূরনগর, খুলনা',
+            'BARISHAL': 'বিভাগীয় পাসপোর্ট ও ভিসা অফিস, বরিশাল',
+            'RANGPUR': 'বিভাগীয় পাসপোর্ট ও ভিসা অফিস, রংপুর',
+            'MYMENSINGH': 'বিভাগীয় পাসপোর্ট ও ভিসা অফিস, ময়মনসিংহ',
+            'GAZIPUR': 'আঞ্চলিক পাসপোর্ট অফিস, গাজীপুর',
+            'NARAYANGANJ': 'আঞ্চলিক পাসপোর্ট অফিস, নারায়ণগঞ্জ',
+            'HABIGANJ': 'আঞ্চলিক পাসপোর্ট অফিস, হবিগঞ্জ'
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStepperNav();
+            lucide.createIcons();
+            recalculateFees();
+        });
+
+        // Build 8-step stepper header
+        function renderStepperNav() {
+            const nav = document.getElementById('stepperNav');
+            nav.innerHTML = stepTitles.map((st, idx) => {
+                const stepNum = idx + 1;
+                const isActive = stepNum === currentStep;
+                const isDone = stepNum < currentStep;
+                let btnClasses = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition cursor-pointer ';
+                if (isActive) {
+                    btnClasses += 'bg-emerald-600 text-white shadow-sm';
+                } else if (isDone) {
+                    btnClasses += 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+                } else {
+                    btnClasses += 'bg-slate-50 text-slate-500 hover:bg-slate-100';
+                }
+                return `
+                    <button type="button" onclick="goToStep(${stepNum})" class="${btnClasses}">
+                        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${isActive ? 'bg-white text-emerald-700' : 'bg-slate-200 text-slate-700'}">${st.num}</span>
+                        <span>${st.short}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const pct = (currentStep / TOTAL_STEPS) * 100;
+            document.getElementById('progressBarFill').style.width = `${pct}%`;
+        }
+
+        function goToStep(stepNum) {
+            hideToast();
+            for (let i = 1; i <= TOTAL_STEPS; i++) {
+                const sec = document.getElementById(`step-${i}`);
+                if (sec) {
+                    sec.classList.toggle('hidden', i !== stepNum);
+                }
+            }
+            currentStep = stepNum;
+            renderStepperNav();
+
+            if (stepNum === 8) {
+                buildFinalReviewAndValidation();
+            }
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastBox');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+            box.className = 'mb-5 p-4 rounded-xl border shadow-sm flex items-start gap-3 transition-all no-print';
+            if (type === 'error') {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+            } else if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                iconEl.setAttribute('data-lucide', 'check-circle-2');
+            } else {
+                box.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-900');
+                iconEl.setAttribute('data-lucide', 'info');
+            }
+            msgEl.innerHTML = msg;
+            box.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function hideToast() {
+            document.getElementById('toastBox').classList.add('hidden');
+        }
+
+        // Step 1: Location & RPO Logic
+        function handleLocationChange() {
+            const loc = document.getElementById('applyLocation').value;
+            document.getElementById('abroadCountryBox').classList.toggle('hidden', loc !== 'Abroad');
+            document.getElementById('bdDistrictBox').classList.toggle('hidden', loc === 'Abroad');
+            document.getElementById('bdThanaBox').classList.toggle('hidden', loc === 'Abroad');
+            updateRPOAssignment();
+        }
+
+        function updateRPOAssignment() {
+            const loc = document.getElementById('applyLocation').value;
+            const display = document.getElementById('assignedRpoDisplay');
+
+            if (loc === 'Abroad') {
+                const country = document.getElementById('abroadCountry').value;
+                display.textContent = `বাংলাদেশ দূতাবাস / হাইকমিশন — ${country}`;
+                return;
+            }
+
+            const dist = document.getElementById('rpoDistrict').value;
+            const thana = document.getElementById('rpoThana').value.trim();
+
+            if (!dist) {
+                display.textContent = 'অনুগ্রহ করে জেলা ও থানা নির্বাচন করুন';
+                return;
+            }
+
+            if (dist === 'DHAKA') {
+                if (['UTTARA', 'TURAG', 'DAKSHINKHAN', 'UTTARKHAN', 'BIMANBANDAR', 'GULSHAN', 'BANANI', 'BADDA', 'VATARA', 'CANTONMENT'].includes(thana)) {
+                    display.textContent = 'আঞ্চলিক পাসপোর্ট অফিস, উত্তরা, ঢাকা (RPO Uttara)';
+                } else if (['JATRABARI', 'DEMRA', 'SHYAMPUR', 'KADAMTALI', 'WARI', 'SUTRAPUR', 'GENDARIA', 'MOTIJHEEL', 'SABUJBAGH', 'KHILGAON'].includes(thana)) {
+                    display.textContent = 'আঞ্চলিক পাসপোর্ট অফিস, যাত্রাবাড়ী / কেরানীগঞ্জ, ঢাকা (RPO Jatrabari)';
+                } else {
+                    display.textContent = 'বিভাগীয় পাসপোর্ট ও ভিসা অফিস, আগারগাঁও, ঢাকা (Divisional Passport Office, Agargaon)';
+                }
+            } else {
+                display.textContent = rpoDatabase[dist] || `আঞ্চলিক পাসপোর্ট অফিস, ${dist}`;
+            }
+        }
+
+        function syncDistrictToStep3() {
+            const dist = document.getElementById('rpoDistrict').value;
+            const thana = document.getElementById('rpoThana').value.trim();
+            if (dist && document.getElementById('presDistrict').value === '') {
+                document.getElementById('presDistrict').value = dist;
+            }
+            if (thana && document.getElementById('presThana').value === '') {
+                document.getElementById('presThana').value = thana;
+            }
+        }
+
+        // Age calculation & automated rules
+        function calculateApplicantAge() {
+            const dobVal = document.getElementById('dob').value;
+            const infoEl = document.getElementById('ageInfoText');
+            if (!dobVal) {
+                infoEl.textContent = '';
+                return null;
+            }
+            const dob = new Date(dobVal);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+
+            if (age < 0) {
+                infoEl.innerHTML = '<span class="text-rose-600">ভবিষ্যতের জন্মতারিখ গ্রহণযোগ্য নয়!</span>';
+                return age;
+            }
+
+            if (age < 18) {
+                infoEl.innerHTML = `<span class="text-amber-700">বয়স: ${age} বছর (অপ্রাপ্তবয়স্ক) — জন্ম নিবন্ধন (BRC), পিতা-মাতার NID এবং ৫ বছরের মেয়াদ প্রযোজ্য।</span>`;
+                document.getElementById('idDocType').value = 'BRC';
+                document.getElementById('validityYears').value = '5';
+                document.getElementById('fatherNidReqTag').innerHTML = '<span class="text-rose-600 font-bold">* (বাধ্যতামূলক)</span>';
+                document.getElementById('motherNidReqTag').innerHTML = '<span class="text-rose-600 font-bold">* (বাধ্যতামূলক)</span>';
+            } else if (age > 65) {
+                infoEl.innerHTML = `<span class="text-amber-700">বয়স: ${age} বছর — ৬৫ বছরের বেশি বয়সীদের জন্য সাধারণত ৫ বছরের মেয়াদ প্রযোজ্য।</span>`;
+                document.getElementById('idDocType').value = 'NID';
+                document.getElementById('validityYears').value = '5';
+            } else {
+                infoEl.innerHTML = `<span class="text-emerald-700">বয়স: ${age} বছর (প্রাপ্তবয়স্ক) — জাতীয় পরিচয়পত্র (NID) বাধ্যতামূলক।</span>`;
+                document.getElementById('idDocType').value = 'NID';
+                document.getElementById('fatherNidReqTag').textContent = '(ঐচ্ছিক)';
+                document.getElementById('motherNidReqTag').textContent = '(ঐচ্ছিক)';
+            }
+            recalculateFees();
+            return age;
+        }
+
+        function toggleSpouseBox() {
+            const status = document.getElementById('maritalStatus').value;
+            document.getElementById('spouseNameBox').classList.toggle('hidden', status !== 'Married');
+        }
+
+        function toggleSameAsPermanent() {
+            const checked = document.getElementById('sameAsPerm').checked;
+            const map = [
+                ['permDistrict', 'presDistrict'],
+                ['permThana', 'presThana'],
+                ['permPostOffice', 'presPostOffice'],
+                ['permPostCode', 'presPostCode'],
+                ['permVillage', 'presVillage']
+            ];
+            map.forEach(([src, dest]) => {
+                const destEl = document.getElementById(dest);
+                if (checked) {
+                    destEl.value = document.getElementById(src).value;
+                    destEl.setAttribute('readonly', true);
+                    destEl.classList.add('bg-slate-100', 'text-slate-500');
+                    clearError(dest);
+                } else {
+                    destEl.removeAttribute('readonly');
+                    destEl.classList.remove('bg-slate-100', 'text-slate-500');
+                }
+            });
+        }
+
+        function syncAddressesIfChecked() {
+            if (document.getElementById('sameAsPerm').checked) {
+                toggleSameAsPermanent();
+            }
+        }
+
+        function togglePrevPassportFields() {
+            const val = document.getElementById('hasPrevPassport').value;
+            document.getElementById('prevPassportDetails').classList.toggle('hidden', val === 'No');
+        }
+
+        // Fee Calculation (Bangladesh E-Passport Realistic Slabs with 15% VAT)
+        function recalculateFees() {
+            const pages = document.getElementById('pageCount').value;
+            const years = document.getElementById('validityYears').value;
+            const delivery = document.getElementById('deliveryType').value;
+
+            // Base fees before 15% VAT in BDT
+            const baseFees = {
+                '48-5-Regular': 3500,
+                '48-5-Express': 5500,
+                '48-5-Super Express': 7500,
+                '48-10-Regular': 5000,
+                '48-10-Express': 7000,
+                '48-10-Super Express': 9000,
+                '64-5-Regular': 5500,
+                '64-5-Express': 7500,
+                '64-5-Super Express': 10500,
+                '64-10-Regular': 7000,
+                '64-10-Express': 9000,
+                '64-10-Super Express': 12000
+            };
+
+            const base = baseFees[`${pages}-${years}-${delivery}`] || 5000;
+            const vat = Math.round(base * 0.15);
+            const total = base + vat;
+
+            document.getElementById('baseFeeText').textContent = `${base.toLocaleString()} BDT`;
+            document.getElementById('vatFeeText').textContent = `${vat.toLocaleString()} BDT`;
+            document.getElementById('totalFeeText').textContent = `${total.toLocaleString()} BDT`;
+            document.getElementById('payBoxAmount').textContent = `${total.toLocaleString()} BDT`;
+
+            return { base, vat, total };
+        }
+
+        // Field Validation Engine
+        const englishUpperRegex = /^[A-Z\s.-]+$/;
+        const bdMobileRegex = /^01[3-9][0-9]{8}$/;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        function setError(id, msg) {
+            const el = document.getElementById(id);
+            const err = document.getElementById(`err-${id}`);
+            if (el) {
+                el.classList.add('input-error');
+                el.classList.remove('input-valid');
+            }
+            if (err) {
+                err.textContent = msg;
+                err.classList.remove('hidden');
+            }
+        }
+
+        function clearError(id) {
+            const el = document.getElementById(id);
+            const err = document.getElementById(`err-${id}`);
+            if (el) {
+                el.classList.remove('input-error');
+                if (el.value.trim() !== '') el.classList.add('input-valid');
+            }
+            if (err) {
+                err.textContent = '';
+                err.classList.add('hidden');
+            }
+        }
+
+        function validateField(id) {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            const val = el.value.trim();
+
+            switch (id) {
+                case 'rpoDistrict':
+                    if (document.getElementById('applyLocation').value === 'Bangladesh' && !val) {
+                        setError(id, 'বর্তমান জেলা নির্বাচন করা বাধ্যতামূলক।');
+                        return 'ধাপ ১: বর্তমান জেলা নির্বাচন করা হয়নি।';
+                    }
+                    clearError(id); return null;
+
+                case 'rpoThana':
+                    if (document.getElementById('applyLocation').value === 'Bangladesh' && !val) {
+                        setError(id, 'বর্তমান থানার নাম লিখুন (ইংরেজিতে)।');
+                        return 'ধাপ ১: বর্তমান থানার নাম লেখা হয়নি।';
+                    }
+                    clearError(id); return null;
+
+                case 'gender':
+                    if (!val) { setError(id, 'লিঙ্গ নির্বাচন করুন।'); return 'ধাপ ২: লিঙ্গ (Gender) নির্বাচন করা হয়নি।'; }
+                    clearError(id); return null;
+
+                case 'givenName':
+                    if (val && !englishUpperRegex.test(val)) {
+                        setError(id, 'Given Name শুধুমাত্র ইংরেজি বড় হাতের অক্ষরে (A-Z) লিখুন।');
+                        return 'ধাপ ২: Given Name ইংরেজি অক্ষরে হতে হবে।';
+                    }
+                    clearError(id); return null;
+
+                case 'surname':
+                    if (!val || !englishUpperRegex.test(val)) {
+                        setError(id, 'Surname ঘরটি ইংরেজি বড় হাতের অক্ষরে পূরণ করা বাধ্যতামূলক।');
+                        return 'ধাপ ২: Surname সঠিকভাবে ইংরেজিতে পূরণ করা হয়নি।';
+                    }
+                    clearError(id); return null;
+
+                case 'dob':
+                    if (!val || new Date(val) > new Date()) {
+                        setError(id, 'সঠিক জন্ম তারিখ নির্বাচন করুন।');
+                        return 'ধাপ ২: জন্ম তারিখ সঠিক নয় বা খালি আছে।';
+                    }
+                    clearError(id); return null;
+
+                case 'birthDistrict':
+                    if (!val || !englishUpperRegex.test(val)) {
+                        setError(id, 'জন্মস্থান জেলা ইংরেজিতে লিখুন।');
+                        return 'ধাপ ২: জন্মস্থান জেলা দেওয়া হয়নি।';
+                    }
+                    clearError(id); return null;
+
+                case 'profession':
+                    if (!val) { setError(id, 'পেশা নির্বাচন করুন।'); return 'ধাপ ২: পেশা নির্বাচন করা হয়নি।'; }
+                    clearError(id); return null;
+
+                case 'religion':
+                    if (!val) { setError(id, 'ধর্ম নির্বাচন করুন।'); return 'ধাপ ২: ধর্ম নির্বাচন করা হয়নি।'; }
+                    clearError(id); return null;
+
+                case 'mobile':
+                    if (!bdMobileRegex.test(val)) {
+                        setError(id, '১১ ডিজিটের সঠিক বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 01712345678)।');
+                        return 'ধাপ ২: মোবাইল নম্বরটি ১১ ডিজিটের সঠিক ফরম্যাটে নেই।';
+                    }
+                    clearError(id); return null;
+
+                case 'email':
+                    if (!emailRegex.test(val)) {
+                        setError(id, 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: user@gmail.com)।');
+                        return 'ধাপ ২: ইমেইল ঠিকানা সঠিক নয়।';
+                    }
+                    clearError(id); return null;
+
+                case 'spouseName':
+                    if (document.getElementById('maritalStatus').value === 'Married' && (!val || !englishUpperRegex.test(val))) {
+                        setError(id, 'বিবাহিত হলে স্বামী/স্ত্রীর নাম ইংরেজিতে লেখা বাধ্যতামূলক।');
+                        return 'ধাপ ২: বিবাহিত হওয়ায় স্বামী/স্ত্রীর নাম দিতে হবে।';
+                    }
+                    clearError(id); return null;
+
+                case 'permDistrict':
+                case 'permThana':
+                case 'permPostOffice':
+                case 'permVillage':
+                case 'presDistrict':
+                case 'presThana':
+                case 'presPostOffice':
+                case 'presVillage':
+                    if (!val) {
+                        setError(id, 'এই ঠিকানার ঘরটি পূরণ করা বাধ্যতামূলক।');
+                        return `ধাপ ৩: ঠিকানার একটি ঘর (${id}) খালি রাখা হয়েছে।`;
+                    }
+                    clearError(id); return null;
+
+                case 'permPostCode':
+                case 'presPostCode':
+                    if (!/^[0-9]{4}$/.test(val)) {
+                        setError(id, 'পোস্ট কোড অবশ্যই ৪ ডিজিটের হতে হবে (যেমন: 1216)।');
+                        return 'ধাপ ৩: পোস্ট কোড ৪ ডিজিটের হতে হবে।';
+                    }
+                    clearError(id); return null;
+
+                case 'prevPassportNo':
+                    if (document.getElementById('hasPrevPassport').value !== 'No' && !/^[A-Z]{1,2}[0-9]{7}$/.test(val)) {
+                        setError(id, 'সঠিক পাসপোর্ট নম্বর দিন (যেমন: BK0123456)।');
+                        return 'ধাপ ৪: পূর্ববর্তী পাসপোর্ট নম্বরটি সঠিক ফরম্যাটে নেই।';
+                    }
+                    clearError(id); return null;
+
+                case 'prevIssueDate':
+                    if (document.getElementById('hasPrevPassport').value !== 'No' && !val) {
+                        setError(id, 'পূর্ববর্তী পাসপোর্টের ইস্যুর তারিখ দিন।');
+                        return 'ধাপ ৪: পূর্ববর্তী পাসপোর্টের ইস্যুর তারিখ দেওয়া হয়নি।';
+                    }
+                    clearError(id); return null;
+
+                case 'idDocNumber': {
+                    const docType = document.getElementById('idDocType').value;
+                    if (!val) {
+                        setError(id, 'NID বা জন্ম নিবন্ধন নম্বর লেখা বাধ্যতামূলক।');
+                        return 'ধাপ ৪: NID বা জন্ম নিবন্ধন নম্বর খালি আছে।';
+                    }
+                    if (docType === 'NID' && ![10, 13, 17].includes(val.length)) {
+                        setError(id, `NID নম্বর ১০, ১৩ অথবা ১৭ ডিজিটের হতে হবে (আপনি দিয়েছেন ${val.length} ডিজিট)।`);
+                        return `ধাপ ৪: NID নম্বরটি ${val.length} ডিজিটের দেওয়া হয়েছে; এটি ১০, ১৩ বা ১৭ ডিজিট হতে হবে।`;
+                    }
+                    if (docType === 'BRC' && val.length !== 17) {
+                        setError(id, `অনলাইন জন্ম নিবন্ধন অবশ্যই ১৭ ডিজিটের হতে হবে (আপনি দিয়েছেন ${val.length} ডিজিট)।`);
+                        return 'ধাপ ৪: জন্ম নিবন্ধন (BRC) নম্বর অবশ্যই ১৭ ডিজিটের হতে হবে।';
+                    }
+                    clearError(id); return null;
+                }
+
+                case 'fatherName':
+                case 'motherName':
+                    if (!val || !englishUpperRegex.test(val)) {
+                        setError(id, 'পূর্ণ নাম ইংরেজি বড় হাতের অক্ষরে লিখুন।');
+                        return `ধাপ ৫: ${id === 'fatherName' ? 'পিতার' : 'মাতার'} নাম ইংরেজিতে সঠিকভাবে লেখা হয়নি।`;
+                    }
+                    clearError(id); return null;
+
+                case 'fatherProf':
+                case 'motherProf':
+                    if (!val) {
+                        setError(id, 'পেশা লিখুন (ইংরেজিতে)।');
+                        return `ধাপ ৫: ${id === 'fatherProf' ? 'পিতার' : 'মাতার'} পেশা লেখা হয়নি।`;
+                    }
+                    clearError(id); return null;
+
+                case 'fatherNid':
+                case 'motherNid': {
+                    const age = calculateApplicantAge();
+                    const isMinor = age !== null && age < 18;
+                    if (isMinor && ![10, 13, 17].includes(val.length)) {
+                        setError(id, 'আবেদনকারীর বয়স ১৮ বছরের কম হলে পিতা-মাতার ১০/১৩/১৭ ডিজিটের NID বাধ্যতামূলক।');
+                        return `ধাপ ৫: অপ্রাপ্তবয়স্ক আবেদনকারীর ক্ষেত্রে ${id === 'fatherNid' ? 'পিতার' : 'মাতার'} সঠিক NID নম্বর বাধ্যতামূলক।`;
+                    }
+                    if (val && ![10, 13, 17].includes(val.length)) {
+                        setError(id, 'NID নম্বর দিলে তা অবশ্যই ১০, ১৩ বা ১৭ ডিজিটের হতে হবে।');
+                        return `ধাপ ৫: ${id === 'fatherNid' ? 'পিতার' : 'মাতার'} NID নম্বরটি সঠিক ডিজিটের নয়।`;
+                    }
+                    clearError(id); return null;
+                }
+
+                case 'emRelation':
+                    if (!val) { setError(id, 'সম্পর্ক নির্বাচন করুন।'); return 'ধাপ ৬: জরুরি যোগাযোগের সম্পর্ক নির্বাচন করা হয়নি।'; }
+                    clearError(id); return null;
+
+                case 'emName':
+                    if (!val || !englishUpperRegex.test(val)) {
+                        setError(id, 'ব্যক্তির পূর্ণ নাম ইংরেজিতে লিখুন।');
+                        return 'ধাপ ৬: জরুরি যোগাযোগের ব্যক্তির নাম ইংরেজিতে লেখা হয়নি।';
+                    }
+                    clearError(id); return null;
+
+                case 'emPhone':
+                    if (!bdMobileRegex.test(val)) {
+                        setError(id, '১১ ডিজিটের সঠিক বাংলাদেশি মোবাইল নম্বর দিন।');
+                        return 'ধাপ ৬: জরুরি যোগাযোগের মোবাইল নম্বরটি সঠিক নয়।';
+                    }
+                    clearError(id); return null;
+
+                case 'emAddress':
+                    if (!val) { setError(id, 'ঠিকানা লেখা বাধ্যতামূলক।'); return 'ধাপ ৬: জরুরি যোগাযোগের ঠিকানা খালি আছে।'; }
+                    clearError(id); return null;
+            }
+            return null;
+        }
+
+        function validateStepFields(stepNum) {
+            const stepMap = {
+                1: ['rpoDistrict', 'rpoThana'],
+                2: ['gender', 'givenName', 'surname', 'dob', 'birthDistrict', 'profession', 'religion', 'mobile', 'email', 'spouseName'],
+                3: ['permDistrict', 'permThana', 'permPostOffice', 'permPostCode', 'permVillage', 'presDistrict', 'presThana', 'presPostOffice', 'presPostCode', 'presVillage'],
+                4: ['prevPassportNo', 'prevIssueDate', 'idDocNumber'],
+                5: ['fatherName', 'fatherProf', 'fatherNid', 'motherName', 'motherProf', 'motherNid'],
+                6: ['emRelation', 'emName', 'emPhone', 'emAddress'],
+                7: []
+            };
+            const errors = [];
+            (stepMap[stepNum] || []).forEach(fid => {
+                const err = validateField(fid);
+                if (err) errors.push(err);
+            });
+            return errors;
+        }
+
+        function validateAndNext(stepNum) {
+            if (stepNum === 3) syncAddressesIfChecked();
+            const errs = validateStepFields(stepNum);
+            if (errs.length > 0) {
+                showToast(`ধাপ ${stepNum}-এ ${errs.length}টি ভুল বা অসম্পূর্ণ তথ্য পাওয়া গেছে। লাল চিহ্নিত ঘরগুলো ঠিক করে পরের ধাপে যান।`, 'error');
+                return;
+            }
+            goToStep(stepNum + 1);
+        }
+
+        // Step 8: Build Comprehensive Validation & Review
+        function buildFinalReviewAndValidation() {
+            syncAddressesIfChecked();
+            let allErrors = [];
+            for (let s = 1; s <= 7; s++) {
+                allErrors = allErrors.concat(validateStepFields(s));
+            }
+
+            // Cross-step consistency checks
+            const age = calculateApplicantAge();
+            const idType = document.getElementById('idDocType').value;
+            const years = document.getElementById('validityYears').value;
+
+            if (age !== null && age < 18 && idType === 'NID') {
+                allErrors.push('বয়স ১৮ বছরের কম হলে NID গ্রহণযোগ্য নয়; ধাপ ৪-এ জন্ম নিবন্ধন (BRC) নির্বাচন করতে হবে।');
+            }
+            if (age !== null && age >= 18 && idType === 'BRC') {
+                allErrors.push('বয়স ১৮ বছর বা তার বেশি হলে ধাপ ৪-এ জাতীয় পরিচয়পত্র (NID) দেওয়া বাধ্যতামূলক।');
+            }
+            if (age !== null && age < 18 && years === '10') {
+                allErrors.push('বয়স ১৮ বছরের কম হলে ১০ বছরের পাসপোর্ট পাওয়া যায় না; ধাপ ৭-এ ৫ বছর নির্বাচন করুন।');
+            }
+
+            const badge = document.getElementById('overallValidationBadge');
+            const errBox = document.getElementById('globalErrorBox');
+            const errList = document.getElementById('globalErrorList');
+            const payBox = document.getElementById('paymentSimulationBox');
+            const postDocs = document.getElementById('postPaymentDocumentsArea');
+
+            if (allErrors.length > 0) {
+                badge.innerHTML = `<span class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-800 text-xs font-bold px-3 py-1.5 rounded-full"><i data-lucide="x-circle" class="w-4 h-4"></i> ${allErrors.length}টি ভুল পাওয়া গেছে</span>`;
+                errList.innerHTML = allErrors.map(e => `<li class="flex items-start gap-2"><i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i><span>${e}</span></li>`).join('');
+                errBox.classList.remove('hidden');
+                payBox.classList.add('hidden');
+                postDocs.classList.add('hidden');
+            } else {
+                badge.innerHTML = `<span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full"><i data-lucide="check-circle-2" class="w-4 h-4"></i> সব তথ্য নির্ভুল (Validation Passed)</span>`;
+                errBox.classList.add('hidden');
+                payBox.classList.remove('hidden');
+            }
+
+            // Populate Review Grid
+            const given = document.getElementById('givenName').value.trim();
+            const sur = document.getElementById('surname').value.trim();
+            const fullName = given ? `${given} ${sur}` : sur;
+            const feeObj = recalculateFees();
+
+            document.getElementById('reviewSummaryGrid').innerHTML = `
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-emerald-700 uppercase">১. অফিস ও পাসপোর্ট অপশন</span>
+                        <button type="button" onclick="goToStep(1)" class="text-xs text-blue-600 underline cursor-pointer">সম্পাদনা</button>
+                    </div>
+                    <div class="space-y-1 text-slate-700">
+                        <div>অফিস: <strong>${document.getElementById('assignedRpoDisplay').textContent}</strong></div>
+                        <div>ধরন ও পৃষ্ঠা: <strong class="font-en">${document.getElementById('passportType').value} | ${document.getElementById('pageCount').value} Pages | ${document.getElementById('validityYears').value} Years</strong></div>
+                        <div>ডেলিভারি ও ফি: <strong class="font-en">${document.getElementById('deliveryType').value} (${feeObj.total.toLocaleString()} BDT)</strong></div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-emerald-700 uppercase">২. ব্যক্তিগত ও পরিচয়পত্র</span>
+                        <button type="button" onclick="goToStep(2)" class="text-xs text-blue-600 underline cursor-pointer">সম্পাদনা</button>
+                    </div>
+                    <div class="space-y-1 text-slate-700">
+                        <div>পূর্ণ নাম: <strong class="font-en">${fullName || '(খালি)'}</strong></div>
+                        <div>জন্ম তারিখ: <strong class="font-en">${document.getElementById('dob').value || '(খালি)'}</strong></div>
+                        <div>${document.getElementById('idDocType').value}: <strong class="font-en">${document.getElementById('idDocNumber').value || '(খালি)'}</strong></div>
+                        <div>মোবাইল: <strong class="font-en">${document.getElementById('mobile').value || '(খালি)'}</strong></div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-emerald-700 uppercase">৩. ঠিকানা</span>
+                        <button type="button" onclick="goToStep(3)" class="text-xs text-blue-600 underline cursor-pointer">সম্পাদনা</button>
+                    </div>
+                    <div class="space-y-1 text-slate-700">
+                        <div>স্থায়ী: <strong class="font-en">${document.getElementById('permVillage').value}, ${document.getElementById('permThana').value}, ${document.getElementById('permDistrict').value} - ${document.getElementById('permPostCode').value}</strong></div>
+                        <div>বর্তমান: <strong class="font-en">${document.getElementById('presVillage').value}, ${document.getElementById('presThana').value}, ${document.getElementById('presDistrict').value} - ${document.getElementById('presPostCode').value}</strong></div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-emerald-700 uppercase">৪. পিতা-মাতা ও জরুরি যোগাযোগ</span>
+                        <button type="button" onclick="goToStep(5)" class="text-xs text-blue-600 underline cursor-pointer">সম্পাদনা</button>
+                    </div>
+                    <div class="space-y-1 text-slate-700">
+                        <div>পিতা: <strong class="font-en">${document.getElementById('fatherName').value || '(খালি)'}</strong></div>
+                        <div>মাতা: <strong class="font-en">${document.getElementById('motherName').value || '(খালি)'}</strong></div>
+                        <div>জরুরি যোগাযোগ: <strong class="font-en">${document.getElementById('emName').value || '(খালি)'} (${document.getElementById('emPhone').value || '-'})</strong></div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // Complete Simulated Payment & Render 3 Post-Payment Documents
+        function completePracticePayment() {
+            const feeObj = recalculateFees();
+            const payMethod = document.querySelector('input[name="payMethod"]:checked').value;
+            const given = document.getElementById('givenName').value.trim();
+            const sur = document.getElementById('surname').value.trim();
+            const fullName = given ? `${given} ${sur}` : sur;
+            const todayStr = new Date().toISOString().split('T')[0];
+            const randomOid = `OID-2026-${Math.floor(10000000 + Math.random() * 90000000)}`;
+            const randomChallan = `2526-${Math.floor(1000000000 + Math.random() * 9000000000)}`;
+
+            document.getElementById('docOidNumber').textContent = randomOid;
+
+            // Document 1: Application Summary
+            document.getElementById('doc1Content').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <div><span class="text-slate-500">Passport Office (RPO):</span> <strong>${document.getElementById('assignedRpoDisplay').textContent}</strong></div>
+                        <div><span class="text-slate-500">Application Type:</span> <strong class="font-en">${document.getElementById('hasPrevPassport').value === 'No' ? 'NEW APPLICATION' : 'REISSUE (' + document.getElementById('hasPrevPassport').value + ')'}</strong></div>
+                        <div><span class="text-slate-500">Passport Option:</span> <strong class="font-en">${document.getElementById('passportType').value} | ${document.getElementById('pageCount').value} Pages | ${document.getElementById('validityYears').value} Years</strong></div>
+                        <div><span class="text-slate-500">Delivery Type:</span> <strong class="font-en">${document.getElementById('deliveryType').value}</strong></div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div><span class="text-slate-500">Applicant Full Name:</span> <strong class="font-en">${fullName}</strong></div>
+                        <div><span class="text-slate-500">Given Name / Surname:</span> <strong class="font-en">${given || 'N/A'} / ${sur}</strong></div>
+                        <div><span class="text-slate-500">Date of Birth & Gender:</span> <strong class="font-en">${document.getElementById('dob').value} | ${document.getElementById('gender').value}</strong></div>
+                        <div><span class="text-slate-500">${document.getElementById('idDocType').value} Number:</span> <strong class="font-en">${document.getElementById('idDocNumber').value}</strong></div>
+                    </div>
+                </div>
+                <div class="border-t border-slate-200 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <div><span class="text-slate-500">Father's Name:</span> <strong class="font-en">${document.getElementById('fatherName').value}</strong></div>
+                        <div><span class="text-slate-500">Mother's Name:</span> <strong class="font-en">${document.getElementById('motherName').value}</strong></div>
+                        <div><span class="text-slate-500">Emergency Contact:</span> <strong class="font-en">${document.getElementById('emName').value} (${document.getElementById('emRelation').value}) - ${document.getElementById('emPhone').value}</strong></div>
+                    </div>
+                    <div class="space-y-1">
+                        <div><span class="text-slate-500">Permanent Address:</span> <strong class="font-en">${document.getElementById('permVillage').value}, ${document.getElementById('permThana').value}, ${document.getElementById('permDistrict').value}-${document.getElementById('permPostCode').value}</strong></div>
+                        <div><span class="text-slate-500">Present Address:</span> <strong class="font-en">${document.getElementById('presVillage').value}, ${document.getElementById('presThana').value}, ${document.getElementById('presDistrict').value}-${document.getElementById('presPostCode').value}</strong></div>
+                    </div>
+                </div>
+            `;
+
+            // Document 2: E-Challan / Payment Receipt
+            document.getElementById('doc2Content').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="text-slate-500 text-xs font-en">Practice Challan No</div>
+                        <div class="font-mono font-bold text-slate-900 mt-0.5">${randomChallan}</div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="text-slate-500 text-xs font-en">Payment Date & Method</div>
+                        <div class="font-semibold text-slate-900 mt-0.5 font-en">${todayStr} | ${payMethod.split('(')[0].trim()}</div>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div class="text-slate-500 text-xs font-en">Depositor Name</div>
+                        <div class="font-bold text-slate-900 mt-0.5 font-en">${fullName}</div>
+                    </div>
+                </div>
+                <table class="w-full border-collapse border border-slate-200 text-left font-en">
+                    <thead class="bg-slate-100 text-slate-700">
+                        <tr>
+                            <th class="border border-slate-200 px-3 py-2">Fee Description</th>
+                            <th class="border border-slate-200 px-3 py-2 text-right">Amount (BDT)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-slate-200 px-3 py-2">E-Passport Base Fee (${document.getElementById('pageCount').value} Pages, ${document.getElementById('validityYears').value} Years, ${document.getElementById('deliveryType').value})</td>
+                            <td class="border border-slate-200 px-3 py-2 text-right">${feeObj.base.toLocaleString()}.00</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-200 px-3 py-2">Government VAT (15%)</td>
+                            <td class="border border-slate-200 px-3 py-2 text-right">${feeObj.vat.toLocaleString()}.00</td>
+                        </tr>
+                        <tr class="bg-emerald-50 font-bold text-emerald-900">
+                            <td class="border border-slate-200 px-3 py-2">Total Paid Amount (Practice Simulation)</td>
+                            <td class="border border-slate-200 px-3 py-2 text-right">${feeObj.total.toLocaleString()}.00 BDT</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+
+            // Document 3: Biometric Enrollment Checklist
+            const isMinor = (calculateApplicantAge() ?? 20) < 18;
+            const hasPrev = document.getElementById('hasPrevPassport').value !== 'No';
+            document.getElementById('doc3Content').innerHTML = `
+                <p class="text-slate-700">অনলাইন আবেদন ও পেমেন্ট সম্পন্ন করার পর আসল পোর্টালে <strong>Schedule Appointment</strong> অপশন থেকে সুবিধামতো তারিখ ও সময় বেছে নিয়ে নিচের কাগজপত্রসহ পাসপোর্ট অফিসে উপস্থিত হতে হবে:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <i data-lucide="check-square" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <span><strong>১. আবেদন সারসংক্ষেপ (Application Summary):</strong> অনলাইন থেকে ডাউনলোড করা ২ পৃষ্ঠার প্রিন্ট কপি।</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <i data-lucide="check-square" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <span><strong>২. পেমেন্ট স্লিপ / এ-চালান (A-Challan):</strong> ফি পরিশোধের রসিদের প্রিন্ট কপি।</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <i data-lucide="check-square" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <span><strong>৩. মূল পরিচয়পত্র:</strong> ${isMinor ? 'অনলাইন জন্ম নিবন্ধন সনদ (BRC) এর মূল কপি ও ফটোকপি এবং পিতা-মাতার NID কপি।' : 'জাতীয় পরিচয়পত্র (NID) এর মূল কপি ও ফটোকপি।'}</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <i data-lucide="check-square" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <span><strong>৪. ঠিকানার প্রমাণপত্র:</strong> বর্তমান ঠিকানার বিদ্যুৎ/গ্যাস/পানির বিলের ফটোকপি (বিশেষ করে বর্তমান ও স্থায়ী ঠিকানা ভিন্ন হলে)।</span>
+                    </div>
+                    ${hasPrev ? `
+                    <div class="flex items-start gap-2.5 bg-amber-50 p-3 rounded-xl border border-amber-200 sm:col-span-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                        <span><strong>৫. পূর্ববর্তী পাসপোর্ট (বাধ্যতামূলক):</strong> আপনার পুরনো পাসপোর্টটির মূল কপি ও তথ্যপাতার ফটোকপি সাথে নিতে হবে।</span>
+                    </div>` : ''}
+                </div>
+            `;
+
+            const postDocsArea = document.getElementById('postPaymentDocumentsArea');
+            postDocsArea.classList.remove('hidden');
+            lucide.createIcons();
+            postDocsArea.scrollIntoView({ behavior: 'smooth' });
+            showToast('অভিনন্দন! অনুশীলন পেমেন্ট সম্পন্ন হয়েছে এবং পেমেন্ট পরবর্তী ৩টি নমুনা ডকুমেন্ট তৈরি করা হয়েছে।', 'success');
+        }
+
+        // Download Practice Documents as a clean text file
+        function downloadAllPracticeDocsTxt() {
+            const feeObj = recalculateFees();
+            const given = document.getElementById('givenName').value.trim();
+            const sur = document.getElementById('surname').value.trim();
+            const fullName = given ? `${given} ${sur}` : sur;
+
+            const txt = `====================================================================
+E-PASSPORT APPLICATION PRACTICE SUMMARY & POST-PAYMENT DOCUMENTS
+(এটি শুধুমাত্র শিক্ষামূলক অনুশীলন কপি - সরকারি আবেদনপত্র নয়)
+====================================================================
+
+[নমুনা ডকুমেন্ট ১: APPLICATION SUMMARY]
+- Assigned Passport Office: ${document.getElementById('assignedRpoDisplay').textContent}
+- Full Name: ${fullName}
+- Given Name: ${given || '(Empty)'} | Surname: ${sur}
+- Date of Birth: ${document.getElementById('dob').value} | Gender: ${document.getElementById('gender').value}
+- ID Document (${document.getElementById('idDocType').value}): ${document.getElementById('idDocNumber').value}
+- Father's Name: ${document.getElementById('fatherName').value}
+- Mother's Name: ${document.getElementById('motherName').value}
+- Mobile: ${document.getElementById('mobile').value} | Email: ${document.getElementById('email').value}
+- Permanent Address: ${document.getElementById('permVillage').value}, ${document.getElementById('permThana').value}, ${document.getElementById('permDistrict').value} - ${document.getElementById('permPostCode').value}
+- Present Address: ${document.getElementById('presVillage').value}, ${document.getElementById('presThana').value}, ${document.getElementById('presDistrict').value} - ${document.getElementById('presPostCode').value}
+- Emergency Contact: ${document.getElementById('emName').value} (${document.getElementById('emRelation').value}) - ${document.getElementById('emPhone').value}
+
+[নমুনা ডকুমেন্ট ২: PAYMENT SLIP / A-CHALLAN]
+- Passport Option: ${document.getElementById('pageCount').value} Pages, ${document.getElementById('validityYears').value} Years, ${document.getElementById('deliveryType').value}
+- Base Fee: ${feeObj.base} BDT
+- 15% VAT: ${feeObj.vat} BDT
+- Total Paid (Practice): ${feeObj.total} BDT
+
+[নমুনা ডকুমেন্ট ৩: পাসপোর্ট অফিসে যাওয়ার চেকলিস্ট]
+1. Printed Application Summary (2 Pages)
+2. Printed Payment Slip / A-Challan
+3. Original NID or Online Birth Certificate (BRC) + Photocopy
+4. Utility Bill Copy (Electricity/Gas Bill) for Present Address
+5. Previous Passport (if Reissue)
+
+আসল সরকারি পোর্টাল: https://www.epassport.gov.bd
+====================================================================`;
+
+            const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `epassport-practice-documents-${sur || 'sample'}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Demo Helper 1: Fill 100% Valid Sample Data
+        function fillValidSampleData() {
+            document.getElementById('applyLocation').value = 'Bangladesh';
+            handleLocationChange();
+            document.getElementById('rpoDistrict').value = 'DHAKA';
+            document.getElementById('rpoThana').value = 'MIRPUR';
+            updateRPOAssignment();
+
+            document.getElementById('passportType').value = 'Ordinary';
+            document.getElementById('gender').value = 'Male';
+            document.getElementById('givenName').value = 'MD TANVIR';
+            document.getElementById('surname').value = 'AHMED';
+            document.getElementById('dob').value = '1997-08-20';
+            document.getElementById('birthDistrict').value = 'CUMILLA';
+            document.getElementById('profession').value = 'Private Service';
+            document.getElementById('religion').value = 'Islam';
+            document.getElementById('mobile').value = '01712345678';
+            document.getElementById('email').value = 'tanvir.ahmed@example.com';
+            document.getElementById('maritalStatus').value = 'Single';
+            toggleSpouseBox();
+            calculateApplicantAge();
+
+            document.getElementById('permDistrict').value = 'CUMILLA';
+            document.getElementById('permThana').value = 'KOTWALI';
+            document.getElementById('permPostOffice').value = 'CUMILLA SADAR';
+            document.getElementById('permPostCode').value = '3500';
+            document.getElementById('permVillage').value = 'VILLAGE RAMPUR, HOUSE 10';
+
+            document.getElementById('sameAsPerm').checked = false;
+            toggleSameAsPermanent();
+            document.getElementById('presDistrict').value = 'DHAKA';
+            document.getElementById('presThana').value = 'MIRPUR';
+            document.getElementById('presPostOffice').value = 'MIRPUR TSO';
+            document.getElementById('presPostCode').value = '1216';
+            document.getElementById('presVillage').value = 'HOUSE 14, ROAD 5, SECTION 10';
+
+            document.getElementById('hasPrevPassport').value = 'No';
+            togglePrevPassportFields();
+            document.getElementById('idDocType').value = 'NID';
+            document.getElementById('idDocNumber').value = '1997269123456';
+
+            document.getElementById('fatherName').value = 'MD ABDUL KARIM';
+            document.getElementById('fatherProf').value = 'BUSINESS';
+            document.getElementById('fatherNid').value = '1968269123456';
+            document.getElementById('motherName').value = 'MRS FATEMA BEGUM';
+            document.getElementById('motherProf').value = 'HOUSEWIFE';
+            document.getElementById('motherNid').value = '1974269123456';
+
+            document.getElementById('emRelation').value = 'Father';
+            document.getElementById('emName').value = 'MD ABDUL KARIM';
+            document.getElementById('emPhone').value = '01812345678';
+            document.getElementById('emAddress').value = 'VILLAGE RAMPUR, KOTWALI, CUMILLA';
+
+            document.getElementById('pageCount').value = '48';
+            document.getElementById('validityYears').value = '10';
+            document.getElementById('deliveryType').value = 'Regular';
+            recalculateFees();
+
+            document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+            document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
+
+            goToStep(8);
+            showToast('নমুনা সঠিক তথ্য বসানো হয়েছে! এখন নিচে <strong>"অনুশীলন পেমেন্ট সম্পন্ন করুন"</strong> বাটনে ক্লিক করে পেমেন্ট পরবর্তী ৩টি ডকুমেন্ট দেখুন।', 'success');
+        }
+
+        // Demo Helper 2: Fill Intentional Errors to Test Error Detection
+        function fillErrorSampleData() {
+            fillValidSampleData();
+            document.getElementById('mobile').value = '0171234'; // Invalid 7-digit mobile
+            document.getElementById('idDocNumber').value = '123456'; // Invalid 6-digit NID
+            document.getElementById('presPostCode').value = '12'; // Invalid 2-digit postcode
+            document.getElementById('emPhone').value = ''; // Empty emergency phone
+            goToStep(8);
+            showToast('ইচ্ছে করে ৪টি ভুল তথ্য (ভুল মোবাইল, ভুল NID, ভুল পোস্ট কোড ও খালি জরুরি নম্বর) বসানো হয়েছে যাতে আপনি দেখতে পারেন টুলটি কীভাবে ভুল ধরিয়ে দেয়!', 'error');
+        }
+
+        // Reset Entire Form
+        function resetEntireApp() {
+            document.getElementById('epassportForm').reset();
+            document.getElementById('abroadCountryBox').classList.add('hidden');
+            document.getElementById('bdDistrictBox').classList.remove('hidden');
+            document.getElementById('bdThanaBox').classList.remove('hidden');
+            document.getElementById('assignedRpoDisplay').textContent = 'অনুগ্রহ করে জেলা ও থানা নির্বাচন করুন';
+            document.getElementById('ageInfoText').textContent = '';
+            document.getElementById('spouseNameBox').classList.add('hidden');
+            document.getElementById('prevPassportDetails').classList.add('hidden');
+            document.getElementById('postPaymentDocumentsArea').classList.add('hidden');
+            toggleSameAsPermanent();
+            recalculateFees();
+
+            document.querySelectorAll('.input-error, .input-valid').forEach(el => {
+                el.classList.remove('input-error', 'input-valid');
+            });
+            document.querySelectorAll('[id^="err-"]').forEach(el => el.classList.add('hidden'));
+
+            goToStep(1);
+            showToast('ফর্মটি সম্পূর্ণ নতুন করে রিসেট করা হয়েছে।', 'info');
+        }
+    </script>
+</body>
+</html>
